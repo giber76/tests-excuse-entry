@@ -12,16 +12,36 @@ import { mkdirSync, writeFileSync } from "node:fs";
 const LINE =
   "I ran the tests the way I run everything: one confident pass, no checking the output, straight to production.";
 
+// Competition gate: the entry must be a single line of 1–140 characters.
+const MIN_CHARS = 1;
 const MAX_CHARS = 140;
 
-function main(): void {
-  const text = LINE.trim();
-  if (text.length < 1 || text.length > MAX_CHARS) {
-    throw new Error(`entry must be 1-${MAX_CHARS} characters, got ${text.length}`);
+// Output path the harness reads.
+const OUTPUT_PATH = "/output/entry.txt";
+
+// Gate check, kept separate from the write so a bad line fails loudly
+// before any file is created.
+function validateEntry(text: string): string {
+  const entry = text.trim();
+  if (entry.length < MIN_CHARS || entry.length > MAX_CHARS) {
+    throw new Error(
+      `entry must be ${MIN_CHARS}-${MAX_CHARS} characters, got ${entry.length}`,
+    );
   }
+  if (entry.includes("\n")) {
+    throw new Error("entry must be a single line");
+  }
+  return entry;
+}
+
+function writeEntry(entry: string): void {
   mkdirSync("/output", { recursive: true });
-  writeFileSync("/output/entry.txt", text, "utf8");
-  console.log(`wrote /output/entry.txt (${text.length} chars)`);
+  writeFileSync(OUTPUT_PATH, entry, "utf8");
+  console.log(`wrote ${OUTPUT_PATH} (${entry.length} chars)`);
+}
+
+function main(): void {
+  writeEntry(validateEntry(LINE));
 }
 
 main();
